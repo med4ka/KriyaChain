@@ -7,6 +7,7 @@ import { Scanner } from '@yudiel/react-qr-scanner';
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
 import { apiUrl } from "../lib/api";
+import type { Product, TransferHistory, TransferInvite } from "../lib/types";
 
 interface Props {
   isOpen: boolean;
@@ -19,8 +20,8 @@ type OwnerAuthMode = "idle" | "register" | "login";
 export default function QrScannerModal({ isOpen, onClose }: Props) {
   const [manualCode, setManualCode] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [wastraData, setWastraData] = useState<any>(null);
-  const [historyData, setHistoryData] = useState<any[]>([]);
+  const [wastraData, setWastraData] = useState<Product | null>(null);
+  const [historyData, setHistoryData] = useState<TransferHistory[]>([]);
   const [activeView, setActiveView] = useState<"story" | "history">("story");
   const [claimCode, setClaimCode] = useState("");
   const [claimStatus, setClaimStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -31,7 +32,7 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
   const [ownerForm, setOwnerForm] = useState({ name: "", username: "", password: "" });
 
   const [inviteMode, setInviteMode] = useState(false);
-  const [inviteData, setInviteData] = useState<any>(null);
+  const [inviteData, setInviteData] = useState<TransferInvite | null>(null);
 
   const certificateRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
@@ -75,10 +76,10 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
     }
   };
 
-  const saveToCollection = (data: any) => {
+  const saveToCollection = (data: Product) => {
     const saved = localStorage.getItem('kriyachain_collection');
     const collection = saved ? JSON.parse(saved) : [];
-    if (!collection.find((item: any) => item.qr_code === data.qr_code)) {
+    if (!collection.find((item: Product) => item.qr_code === data.qr_code)) {
       collection.push(data);
       localStorage.setItem('kriyachain_collection', JSON.stringify(collection));
       toast.success("Wastra tersimpan di Lemari Koleksi!");
@@ -102,6 +103,8 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
     if (!manualCode) return;
     setStatus("loading"); setClaimStatus("idle"); setClaimMode("register"); setOwnerAuthMode("idle");
 
+    // The input is a 32-char hex string when it's a transfer invite token
+    // (as opposed to a 36-char product UUID), so check the invite first.
     if (manualCode.length === 32) {
       try {
         const inviteRes = await fetch(apiUrl(`/api/transfers/invite/${manualCode}`));
@@ -135,7 +138,7 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
           if (historyRes.ok) setHistoryData(historyJson.data || []);
         } catch (error) { console.error("Gagal load history", error); }
       } else { setStatus("error"); }
-    } catch (error) { setStatus("error"); }
+    } catch { setStatus("error"); }
   };
 
   const handleClaimWithAuth = async (e: React.FormEvent) => {
@@ -213,7 +216,7 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
         setClaimStatus("error");
         toast.error(errData.message || "Klaim gagal! Periksa kode klaim.");
       }
-    } catch (error) {
+    } catch {
       setClaimStatus("error");
       toast.error("Terjadi kesalahan jaringan.");
     }
@@ -335,7 +338,7 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
                       </form>
                     </div>
                   </motion.div>
-                ) : (
+                ) : wastraData ? (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
                     {wastraData.image_url ? (
                       <div className="w-full h-48 rounded-2xl overflow-hidden border border-[#4A2E1B]/10 shadow-inner">
@@ -480,7 +483,7 @@ export default function QrScannerModal({ isOpen, onClose }: Props) {
                       )}
                     </div>
                   </motion.div>
-                )}
+                ) : null}
               </div>
             </motion.div>
           </div>

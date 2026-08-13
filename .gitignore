@@ -5,3 +5,7 @@ node_modules/
 .env.*
 dist/
 build/
+
+# Markdown docs: ignore everything except the root README
+*.md
+!/Readme.md

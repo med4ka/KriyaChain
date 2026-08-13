@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { apiUrl, authHeaders } from "../lib/api";
+import type { TransferHistory } from "../lib/types";
 
 const ScrollAnimate = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => (
   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}>
@@ -59,7 +60,7 @@ export default function AdminPage() {
   const [transferStatus, setTransferStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [historySearch, setHistorySearch] = useState("");
-  const [historyList, setHistoryList] = useState<any[]>([]);
+  const [historyList, setHistoryList] = useState<TransferHistory[]>([]);
   const [historyStatus, setHistoryStatus] = useState<"idle" | "loading" | "success" | "error" | "not_found">("idle");
 
   useEffect(() => {
@@ -119,7 +120,7 @@ export default function AdminPage() {
         setStatus("error");
         toast.error(data.message || "Gagal mendaftarkan Wastra.");
       }
-    } catch (error) {
+    } catch {
       setStatus("error");
       toast.error("Terjadi kesalahan jaringan.");
     }
@@ -148,7 +149,7 @@ export default function AdminPage() {
         setEditStatus("not_found");
         toast.error("UUID tidak ditemukan.");
       }
-    } catch (error) {
+    } catch {
       setEditStatus("error");
       toast.error("Gagal mencari data.");
     }
@@ -187,7 +188,7 @@ export default function AdminPage() {
         setEditStatus("found");
         toast.error("Gagal memperbarui data.");
       }
-    } catch (error) {
+    } catch {
       setEditStatus("found");
       toast.error("Kesalahan jaringan saat menyimpan.");
     }
@@ -223,7 +224,7 @@ export default function AdminPage() {
         setTransferStatus("error");
         toast.error(result.message || "Gagal transfer! UUID mungkin salah.");
       }
-    } catch (error) { setTransferStatus("error"); toast.error("Terjadi kesalahan jaringan."); }
+    } catch { setTransferStatus("error"); toast.error("Terjadi kesalahan jaringan."); }
   };
 
   const handleSearchHistory = async (e: React.FormEvent) => {
@@ -241,7 +242,7 @@ export default function AdminPage() {
         setHistoryStatus("not_found");
         toast.error("UUID tidak ditemukan di sistem.");
       }
-    } catch (error) { setHistoryStatus("error"); toast.error("Terjadi kesalahan jaringan."); }
+    } catch { setHistoryStatus("error"); toast.error("Terjadi kesalahan jaringan."); }
   };
 
   return (
@@ -256,15 +257,10 @@ export default function AdminPage() {
         <ScrollAnimate delay={0.1}>
           <div className="flex items-center gap-2">
             <div className="flex gap-2 bg-[#4A2E1B]/5 p-1 rounded-2xl border border-[#4A2E1B]/10 backdrop-blur-sm overflow-x-auto max-w-full">
-              {[
-                { id: "register", icon: PlusCircle, label: "Registrasi" },
-                { id: "edit", icon: Edit3, label: "Edit" },
-                { id: "transfer", icon: ArrowRightLeft, label: "Transfer" },
-                { id: "history", icon: History, label: "Jejak" }
-              ].map((tab) => (
+              {([{ id: "register", icon: PlusCircle, label: "Registrasi" }, { id: "edit", icon: Edit3, label: "Edit" }, { id: "transfer", icon: ArrowRightLeft, label: "Transfer" }, { id: "history", icon: History, label: "Jejak" }] as const).map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     activeTab === tab.id ? "bg-[#4A2E1B] text-white shadow-lg" : "text-[#4A2E1B]/50 hover:text-[#4A2E1B]"
                   }`}

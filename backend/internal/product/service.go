@@ -152,6 +152,10 @@ func (s *Service) InitiateTransfer(input InitiateTransferInput) (*models.Transfe
 	return &history, nil
 }
 
+// InitiateTransferByArtisan lets an artisan assign an unclaimed product to a
+// target owner. If the target already has an owner account the transfer is
+// accepted immediately; otherwise a pending transfer with an invite token is
+// created so the recipient can register + accept in one step.
 func (s *Service) InitiateTransferByArtisan(input InitiateTransferByArtisanInput) (*models.TransferHistory, error) {
 	product, err := s.repo.GetProductByQR(input.QRCode)
 	if err != nil {

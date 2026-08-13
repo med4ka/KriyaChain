@@ -31,6 +31,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  // Page navigations are network-first: fall back to the cached shell offline.
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request).catch(() =>

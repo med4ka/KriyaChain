@@ -49,7 +49,7 @@ body {
   scrollbar-color: #D4C3B3 #F8F7F4;
 }
 
-/* ── Sonner Toast: KriyaChain Brown Theme ── */
+/* Sonner toast: KriyaChain brown theme */
 [data-sonner-toaster] {
   --normal-bg: #4A2E1B !important;
   --normal-text: #F8F7F4 !important;
@@ -85,7 +85,7 @@ body {
   color: #F4A2A2 !important;
 }
 
-/* ── Batik pattern overlay ── */
+/* Batik pattern overlay */
 [data-sonner-toast]::before {
   content: '';
   position: absolute;

@@ -7,8 +7,9 @@ import Link from "next/link";
 import Tilt from "react-parallax-tilt";
 import { toast } from "sonner";
 import { apiUrl } from "../lib/api";
+import type { Product } from "../lib/types";
 
-// --- KUMPULAN FAKTA & LEGENDA WASTRA ---
+// --- Wastra trivia shown on the loading screen ---
 const wastraTrivia = [
   "Motif Parang konon melambangkan ombak laut selatan yang tak pernah padam...",
   "Sehelai Batik Tulis halus bisa memakan waktu hingga 6 bulan pembuatan...",
@@ -18,20 +19,20 @@ const wastraTrivia = [
 ];
 
 export default function ExplorerPage() {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [savedWastra, setSavedWastra] = useState<any[]>([]);
+  const [savedWastra, setSavedWastra] = useState<Product[]>([]);
   const [viewMode, setViewMode] = useState<"all" | "collection">("all");
   
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   
-  // --- STATE UNTUK LOADING TRIVIA ---
+  // Trivia index for the loading screen
   const [triviaIndex, setTriviaIndex] = useState(0);
 
-  // Ganti teks legenda tiap 2.5 detik selama masih loading
+  // Rotate the displayed trivia every 2.5s while products load
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isLoading) {

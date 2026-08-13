@@ -49,6 +49,8 @@ func RateLimiterMiddleware() gin.HandlerFunc {
 	}
 }
 
+// parseAllowedOrigins splits the ALLOWED_ORIGINS env var (comma-separated)
+// into a lookup set for the CORS middleware.
 func parseAllowedOrigins(raw string) map[string]bool {
 	origins := make(map[string]bool)
 	for _, o := range strings.Split(raw, ",") {
@@ -79,9 +81,12 @@ func main() {
 	r.Use(RateLimiterMiddleware())
 	r.Static("/uploads", "./uploads")
 
+	// CORS is explicitly allowlisted: origins not in ALLOWED_ORIGINS get no
+	// Access-Control-Allow-Origin header at all (the browser blocks them),
+	// so credentials are never accidentally exposed to an unknown origin.
 	allowedOrigins := parseAllowedOrigins(os.Getenv("ALLOWED_ORIGINS"))
 	if len(allowedOrigins) == 0 {
-		log.Println("WARNING: ALLOWED_ORIGINS tidak diset — semua origin akan ditolak!")
+		log.Println("WARNING: ALLOWED_ORIGINS not set - all cross-origin requests will be blocked!")
 	}
 	r.Use(func(c *gin.Context) {
 		origin := c.Request.Header.Get("Origin")
@@ -140,6 +145,10 @@ func main() {
 	r.GET("/api/transfers/invite/:token", prodHandler.GetTransferByInviteToken)
 	r.POST("/api/transfers/accept-with-register", prodHandler.AcceptTransferWithRegister)
 
-	fmt.Println("Server running on http://localhost:8080")
-	r.Run(":8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	fmt.Println("Server running on http://localhost:" + port)
+	r.Run(":" + port)
 }

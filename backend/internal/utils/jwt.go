@@ -23,8 +23,9 @@ func getJWTSecret() string {
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
 		jwtOnce.Do(func() {
-			log.Println("WARNING: JWT_SECRET tidak diset, pakai fallback development — JANGAN dipakai di production")
+			log.Println("WARNING: JWT_SECRET not set, using development fallback - DO NOT use in production")
 		})
+		// Development-only fallback; override JWT_SECRET in production.
 		secret = "kriyachain-dev-secret-key"
 	}
 	return secret
